@@ -6,8 +6,7 @@ the **JBL Bar 1300X MK2** firmware (`26.33.11.83.00`) on an **original JBL Bar
 home server — without flashing, replacing or modifying the soundbar's firmware,
 boot files, amplifier tuning or speaker protection.
 
-The original bar keeps its own decoder, seven-band EQ, Smart Mode, PureVoice,
-wireless rears and protection. The Ugoos handles additional processing for
+The original bar keeps its own decoder, seven-band EQ, **JBL Smart Mode**, **JBL PureVoice**, wireless rears and protection. The Ugoos handles additional processing for
 compatible decoded Kodi video and sends multichannel PCM over HDMI; for
 passthrough playback, a short comparison can instead apply a bounded temporary
 EQ adjustment on the bar while keeping the original bitstream.
@@ -20,9 +19,7 @@ EQ adjustment on the bar while keeping the original bitstream.
 
 The biggest perceived improvements recorded during listening were:
 
-- **Dialogue immersiveness** — speech felt clearer, more forward and more
-  involving in busy film mixes, especially with the MK2 voice/detail modes and
-  Surround Plus.
+- **Dialogue immersiveness** — JBL **PureVoice 2.0** + **SmartDetails** modes made speech clearer, more forward and more involving in busy film mixes, especially with Surround Plus.
 - **Rear speaker performance and clarity** — the wireless rear speakers sounded
   more active, present and detailed; quiet effects and surround cues were
   easier to hear with the independent surround detector and clarity shaping.
@@ -40,21 +37,24 @@ high-level note is in the impressions document.
 
 ## What the project does
 
+**Official JBL feature names used here:** **PureVoice / PureVoice 2.0** (JBL dialogue optimization; internal MK2 stage `VOC`), **SmartDetails** (JBL MK2 detail/clarity processing; internal stage `AudioSense`), **Flex rendering** (MK2 spatial renderer), **Smart Mode**, and **Personal Listening**. **MultiBeam 3.0** is JBL's MK2 physical beamforming array and is not replicated in hardware. Project listening modes built on these stages include **Surround Plus**, **Cinema Plus**, **Rear Clarity**, **Night Cinema**, **Flex Wide**, **Bass Focus** and **Immersive Match**.
+
+
 | Feature | How it works |
 |---|---|
 | **Immersive Match** (original bitstream kept) | Kodi stays on original audio / passthrough (TrueHD Atmos, DD+ Atmos, DTS:X). The Ugoos analyzes a short compatible PCM presentation in parallel, compares stock and MK2 processing, fits a bounded adjustment to the JBL's seven-band Custom EQ, applies it temporarily, and restores the previous EQ on stop/track change or explicit return. |
-| **Surround Plus** | Decoded video (stereo, 5.1 or 7.1/7.1.4) runs through MK2 Voice (VOC), AudioSense/SmartDetails, a custom-geometry Flex renderer and an independent surround detector/clarity stage; outputs 6- or 8-channel 48 kHz PCM over HDMI. Requires both wireless rears. |
-| **Cinema Plus** | MK2 voice and SmartDetails followed by the Flex renderer with adapted speaker layout. |
-| **Rear Clarity** | SmartDetails listens to surround channels separately; a clarity contour favors presence while reducing low-mid buildup. |
-| **Night Cinema** | Voice/detail processing with linked compression of loud passages across channels. |
-| **MK2 Voice + Details / MK2 Voice / SmartDetails** | Individual MK2 vocal processing and AudioSense stages without the wider layout. |
+| **Surround Plus** | Decoded video (stereo, 5.1 or 7.1/7.1.4) runs through **MK2 PureVoice 2.0** (`VOC`), **SmartDetails** (`AudioSense`), a custom-geometry Flex renderer and an independent surround clarity detector; outputs 6- or 8-channel 48 kHz PCM over HDMI. Requires both wireless rears. |
+| **Cinema Plus** | **MK2 PureVoice 2.0** and **SmartDetails** followed by the Flex renderer with adapted speaker layout. |
+| **Rear Clarity** | **SmartDetails** listens to surround channels separately; a clarity contour favors presence while reducing low-mid buildup. |
+| **Night Cinema** | **PureVoice 2.0 + SmartDetails** with linked compression of loud passages across channels. |
+| **PureVoice 2.0 + SmartDetails / MK2 PureVoice 2.0 / SmartDetails** | Individual JBL MK2 dialogue optimization and detail/clarity stages without the wider layout. |
 | **Flex Wide / Bass Focus / Room mono / Room stereo** | Adapted spatial spread, low-mid cut, or a fold for detached wireless rears while keeping fronts audible. |
 | **Original audio** | Returns to the source track, including Atmos/DTS:X passthrough when available. |
 | **Control** | Local web console and Kodi add-on for EQ, rear level, PureVoice, Smart Mode, Personal Listening, listening modes, Auto, long pause and undo/restore. |
 | **Local Cast music** | Optional Wi-Fi playback path that renders a stereo track through the MK2-derived stages and serves one temporary stream to the bar's Cast receiver. |
 
 **Not included / not claimed:** flashing MK2 firmware onto the original bar,
-the MK2 physical MultiBeam driver array, native Auracast/Roon Ready features,
+the **MultiBeam 3.0** physical driver/beamforming array, native Auracast/Roon Ready features,
 MK2 subwoofer/crossover/limiter tuning, or a native 16-channel adapter inside
 the JBL audio graph. The reference bar remains on `25.52.31.80.00`.
 

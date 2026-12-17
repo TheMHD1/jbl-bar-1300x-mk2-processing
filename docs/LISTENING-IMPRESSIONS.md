@@ -7,13 +7,14 @@ speaker placement, room and calibration.
 ## Biggest perceived improvements
 
 - **Dialogue immersiveness:** speech was noticeably clearer and more involving
-  during films with busy music and effects. The MK2 voice processing plus the
-  independent detail stage made dialogue feel more forward and easier to follow
-  without simply turning up the center over everything else.
+  during films with busy music and effects. JBL **PureVoice 2.0** (the MK2
+  `VOC` dialogue stage) plus **SmartDetails** and the independent surround
+  detector made dialogue feel more forward and easier to follow without simply
+  turning up the center over everything else.
 - **Rear-speaker performance and clarity:** the detachable wireless rears felt
   more active and present. Quiet surround effects, ambience and directional
-  cues were easier to hear, especially with Surround Plus, Rear Clarity and the
-  linked detail shaping. The rear pair retained a clearer presence even during
+  cues were easier to hear, especially with Surround Plus, Rear Clarity and
+  **SmartDetails**-based surround shaping. The rear pair retained a clearer presence even during
   loud front-channel passages.
 - **Overall spatial presentation:** the soundstage felt wider and more
   enveloping, with better separation of dialogue, front effects and surround
@@ -21,14 +22,13 @@ speaker placement, room and calibration.
   object playback is preferred.
 
 These impressions are consistent with the design goals of the MK2-derived
-stages (voice enhancement, AudioSense/SmartDetails and Flex rendering), but the
+stages (JBL PureVoice 2.0, SmartDetails/AudioSense and Flex rendering), but the
 subjective result is not a substitute for acoustic measurement or a controlled
 listening test.
 
 ## Practical notes
 
-- Dialogue-oriented modes and Surround Plus gave the largest perceived gains on
-  film dialogue and atmospheric mixes.
+- Dialogue-oriented modes (PureVoice 2.0 + SmartDetails / Surround Plus) gave the largest perceived gains on film dialogue and atmospheric mixes.
 - Rear Clarity and Bass Focus are useful when rear effects or low-mid buildup
   draw attention away from speech; the bar's own calibration and speaker
   protection remain active.

@@ -10,8 +10,9 @@ This guide sets up the reference topology:
 
 No firmware, boot files, calibration data or speaker protection parameters are
 written to the JBL. The controller changes only ordinary user sound settings
-(EQ, rear level, Smart Mode, PureVoice, Personal Listening, source/volume
-readback as needed).
+(EQ, rear level, **JBL Smart Mode**, **PureVoice**, **Personal Listening**,
+source/volume readback as needed) and exposes project modes built on the MK2
+**PureVoice 2.0**, **SmartDetails** and Flex stages.
 
 ## 1. Get the firmware libraries
 

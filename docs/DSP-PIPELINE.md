@@ -1,5 +1,7 @@
 # DSP pipeline and adaptations
 
+**Official JBL names used in this pipeline:** **PureVoice 2.0** (MK2 dialogue optimization; library stage `VOC`), **SmartDetails** (MK2 detail/clarity processing; library stage `AudioSense`), **Flex rendering** (MK2 spatial renderer), **Smart Mode**, and **Personal Listening**. Our custom modes (**Surround Plus**, **Cinema Plus**, **Rear Clarity**, **Night Cinema**, **Flex Wide**, **Bass Focus**, **Immersive Match**) combine these stages with local stereo/comfort processing.
+
 This document summarizes how the MK2 audio stages are used on the Ugoos while
 the original JBL Bar 1300X keeps its own output path and protection. A fuller
 lab reference is in `dsp-lab/README.md` and its topic documents (`controls.md`,
@@ -11,14 +13,14 @@ lab reference is in `dsp-lab/README.md` and its topic documents (`controls.md`,
 | Stage | Implementation and evidence |
 |---|---|
 | Decoding/remux | Private AArch64 FFmpeg build; custom `barpcm` filter sends interleaved float32 over a local anonymous socket pair. Compressed video and supported captions are copied into a temporary Matroska stream. |
-| Original PureVoice | Runs on the bar for normal listening. The original ARM user-space `libharman_voc.so`/hmvoc wrapper is used only for offline comparison/Immersive Match reference measurements. |
-| MK2 Voice | MK2 `libharman_dsp_prepp.so` vocal stage on center channel 2 with its crossovers, periodicity/balance analysis and volume-dependent limits. |
-| SmartDetails | MK2 AudioSense stage supplies time-varying gain; applied to full-range channels. Rear Clarity feeds only surround channels to the detector and applies gain to those channels alone. |
-| Surround Plus | One MK2 preprocessor analyzes the program; a second detector analyzes rendered surrounds with program gain removed. Surrounds use the larger scalar gain plus a clarity contour favoring presence over low-mid buildup. All outputs share one linked limiter. |
-| Spatial rendering | MK2 Flex renderer runs with custom horizontal output geometry: fronts ±20°, center 0°, surrounds ±100° (six-channel) or ±97° with rear pair ±147° (eight-channel). These are virtual directions; the physical MK2 MultiBeam array is not present. |
+| Original JBL PureVoice | Runs on the bar for normal listening. The original ARM user-space `libharman_voc.so`/hmvoc wrapper is used only for offline comparison/Immersive Match reference measurements. |
+| MK2 PureVoice 2.0 | MK2 `libharman_dsp_prepp.so` vocal stage (`VOC`, marketing name **PureVoice 2.0**) on center channel 2 with its crossovers, periodicity/balance analysis and volume-dependent limits. |
+| SmartDetails | MK2 **SmartDetails** stage (internal `AudioSense`) supplies time-varying detail/clarity gain; applied to full-range channels. Rear Clarity feeds only surround channels to the detector and applies gain to those channels alone. |
+| Surround Plus | One MK2 preprocessor analyzes the program; a second detector analyzes rendered surrounds with program gain removed. Surrounds use the larger of the PureVoice 2.0/SmartDetails gains plus a clarity contour favoring presence over low-mid buildup. All outputs share one linked limiter. |
+| Spatial rendering | MK2 Flex renderer runs with custom horizontal output geometry: fronts ±20°, center 0°, surrounds ±100° (six-channel) or ±97° with rear pair ±147° (eight-channel). These are virtual directions that approximate the width of JBL **MultiBeam 3.0**; the physical array is not present. |
 | Room modes | MK2 Flex stereo fold with LFE input muted, 0.62 headroom multiplier and measured MK2 Mono/Stereo weights; writes program feeds to SL/SR while retaining front audio. |
 | Stereo adaptation | Stateful common-center estimate for speech/spatial/rear modes; bounded tests check hard-pan leakage, anti-phase, silence and reconstruction. |
-| Dynamics/clarity | Local DSP implements Night Cinema, Rear Clarity and Bass Focus; no MK2 subwoofer calibration, amplifier control or driver protection is modified. |
+| Dynamics/clarity | Local DSP implements Night Cinema, Rear Clarity and Bass Focus; SmartDetails supplies the MK2 clarity/detail stage. No MK2 subwoofer calibration, amplifier control or driver protection is modified. |
 | Physical bar | Original HDMI decode, post-processing, EQ, calibration, level controls and speaker protection remain on the original JBL. The Ugoos never sends driver slots, filter banks, firmware partitions or amplifier parameters. |
 
 ## Signal routing and formats
@@ -98,7 +100,7 @@ Reference development measurements included:
 
 ## Limitations
 
-- The MK2 physical driver layout, MultiBeam 3.0, subwoofer tuning and amplifier
+- The MK2 physical driver layout, **MultiBeam 3.0** beamforming array, subwoofer tuning and amplifier
   protection are not replicated.
 - Native Auracast, Roon Ready, Le Audio and independent broadcast radio are
   outside this implementation.

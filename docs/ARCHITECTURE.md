@@ -52,7 +52,7 @@ CoreELEC/Kodi player, and a home-server controller. The bar is never reflashed.
   bearer pairing key.
 - `bar.py`, `native.py`, `tune.py` — JBL controls and readback/undo records via
   the local Home Assistant JBL integration component; equalizer, rear level,
-  Smart Mode, PureVoice, Personal Listening, source/playback transport.
+  **Smart Mode**, **PureVoice**, **Personal Listening**, source/playback transport.
 - `listening_auto.py`, `auto_hold.py`, `long_pause.py`, `keepalive.py` —
   automatic decisions driven by read-only Kodi notifications, HDMI hold
   management and long-pause handling.
@@ -88,9 +88,10 @@ Ugoos:
 
 ### DSP worker (`dsp-lab/`)
 
-`mix.c` implements the stage routing, volume-reference slew, independent
+`mix.c` implements the stage routing for JBL MK2 **PureVoice 2.0** (`VOC`)
+and **SmartDetails** (`AudioSense`), volume-reference slew, independent
 surround detector, stereo/comfort processing, output layout choices and linked
-limiter. Vendor libraries (`libharman_dsp_prepp.so`, `libflex_rendering.so.2`,
+limiter. The Flex renderer approximates **MultiBeam 3.0** width virtually. Vendor libraries (`libharman_dsp_prepp.so`, `libflex_rendering.so.2`,
 and the original `libharman_voc.so` for comparison/Immersive Match) are extracted
 from your own firmware; see `dsp-lab/vendor/README.md` and
 `docs/DSP-PIPELINE.md`.

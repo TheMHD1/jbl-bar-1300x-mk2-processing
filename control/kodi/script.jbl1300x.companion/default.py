@@ -28,14 +28,14 @@ PROFILES = (
 REAR_LEVELS = {1: "Low", 2: "Mid", 3: "High"}
 LISTENING_MODES = (("pure", "Pure"), ("smart", "Smart"), ("personal", "Personal"))
 PLAY_MODES = (
-    ("surround-plus", "Surround Plus", "Cinema Plus with separate detail processing for quiet surrounds"),
-    ("cinema-plus", "Cinema Plus", "MK2 Voice, SmartDetails and Flex Wide"),
-    ("rear-clarity", "Rear Clarity", "Lift quiet surrounds and bring out rear detail"),
-    ("night-cinema", "Night Cinema", "Enhance speech and soften loud passages on every speaker"),
-    ("wide", "Flex Wide", "Spread sound across the surround channels"),
-    ("clear", "MK2 Voice + Details", "Bring out speech and quieter sounds"),
-    ("voice", "MK2 Voice", "Adapt the center channel to speech"),
-    ("details", "SmartDetails", "Lift quieter passages with MK2 AudioSense"),
+    ("surround-plus", "Surround Plus", "PureVoice 2.0 + SmartDetails + Flex with separate rear clarity detection"),
+    ("cinema-plus", "Cinema Plus", "JBL PureVoice 2.0 + SmartDetails + Flex Wide"),
+    ("rear-clarity", "Rear Clarity", "SmartDetails clarity for quiet surrounds and rear detail"),
+    ("night-cinema", "Night Cinema", "PureVoice 2.0 + SmartDetails with linked loudness reduction"),
+    ("wide", "Flex Wide", "MK2 Flex renderer virtual width (MultiBeam 3.0 is hardware-only)"),
+    ("clear", "PureVoice 2.0 + SmartDetails", "JBL dialogue optimization + detail/clarity lift"),
+    ("voice", "MK2 PureVoice 2.0", "JBL center-channel dialogue optimization"),
+    ("details", "SmartDetails", "JBL MK2 detail/clarity lift (AudioSense)"),
     ("bass-focus", "Bass Focus", "Reduce low-mid buildup without increasing subwoofer drive"),
     ("room-mono", "Room mono", "Full mix for a single detached rear or the pair, plus front sound"),
     ("room-stereo", "Room stereo", "Send a left and right mix to the rears and keep the front playing"),

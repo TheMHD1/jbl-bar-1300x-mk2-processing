@@ -41,7 +41,7 @@ OFF = "Your manual controls are available."
 MANUAL = "Your choice takes priority until the title or audio track changes."
 ERROR = "The current sound was kept. Check the JBL input and Kodi playback."
 ROOT = "cd " + playback.ROOT + " && exec python3 -B auto_source.py "
-ENHANCED_NAMES = {"clear": "Voice + Details", "surround-plus": "Surround Plus", "cinema-plus": "Cinema Plus"}
+ENHANCED_NAMES = {"clear": "PureVoice 2.0 + SmartDetails", "surround-plus": "Surround Plus", "cinema-plus": "Cinema Plus"}
 
 
 def valid_event(row):

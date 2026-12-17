@@ -13,8 +13,9 @@ out, and what to examine next.
   voice leases are restored automatically.
 - **Ugoos (CoreELEC/Kodi 22):** program add-on and an isolated player bundle
   using:
-  - MK2 preprocessor stages (`libharman_dsp_prepp.so`: Voice/VOC and
-    AudioSense/SmartDetails) plus a second independent surround detector;
+  - MK2 preprocessor stages (`libharman_dsp_prepp.so`: JBL **PureVoice 2.0**
+    (`VOC`) and **SmartDetails** (`AudioSense`)) plus a second independent
+    surround detector;
   - MK2 Flex renderer (`libflex_rendering.so.2`) with custom horizontal geometry;
   - local stereo common-center estimator, clarity/night/bass processing, linked
     limiter and read-only master-level follow;
@@ -57,7 +58,7 @@ out, and what to examine next.
   optional S95F side-channel possibility (see `LISTENING-IMPRESSIONS.md`), but
   TV-specific utilities/pairing/routing are intentionally not part of this
   repository; the controller contains only a disabled placeholder.
-- **No MK2 hardware features:** MultiBeam 3.0 array, native Auracast/broadcast
+- **No MK2 hardware features:** **MultiBeam 3.0** array, native Auracast/broadcast
   radio, Roon Ready certification, MK2 subwoofer tuning/amplifiers and
   cross-model wireless pairing are not added.
 - **No firmware flashing or cross-model driver transplant.** The original bar

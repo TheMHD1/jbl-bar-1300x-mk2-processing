@@ -29,6 +29,14 @@ The original bar stays on its own firmware and hardware. None of the MK2
 firmware, boot images, MCU images, amplifier limits or driver coefficients are
 installed on it.
 
+## Official JBL feature names
+
+- **PureVoice** (original Bar 1300X) / **PureVoice 2.0** (MK2): JBL's automatic dialogue optimization; internally the MK2 stage is `VOC` in `libharman_dsp_prepp.so`.
+- **SmartDetails**: JBL MK2 detail/clarity enhancement; internally `AudioSense` in the same preprocessor library.
+- **Flex rendering**: the MK2 spatial renderer (`libflex_rendering.so.2`) used here with adapted virtual speaker geometry.
+- **MultiBeam 3.0**: JBL MK2's physical beamforming array; not replicated by this software.
+- **Smart Mode** and **Personal Listening**: JBL bar controls preserved and used by the controller.
+
 ## Audio graph findings
 
 - Original and MK2 product archives use logical ALSA/WAMP routes
@@ -39,10 +47,7 @@ installed on it.
   UI. Earlier assumptions of a three-band limit were incorrect: the recovery
   path is legacy migration code, not a slider cap. The controller still uses
   only the evaluated original bar's legal seven-band controls.
-- MK2 adds or names additional processing paths: Voice/VOC preprocessing,
-  AudioSense/SmartDetails, Flex rendering, Smart Auto/PCM distinctions and
-  extra UI modes. Original PureVoice and Smart Mode remain distinct controls on
-  the original bar.
+- MK2 adds or names additional processing paths: **PureVoice 2.0** (`VOC`), **SmartDetails** (`AudioSense`), Flex rendering, Smart Auto/PCM distinctions and extra UI modes. Original **PureVoice**, **Smart Mode** and **Personal Listening** remain distinct controls on the original bar.
 - The MK2 libraries extracted for this project:
   - `libharman_dsp_prepp.so` — SHA-256
     `14ed79fd3eb80234923d158bc44e56ade9fc6bab8bcb95437af4120552aca979`
