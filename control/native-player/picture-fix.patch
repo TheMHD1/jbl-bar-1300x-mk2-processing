@@ -1,0 +1,17 @@
+diff --git a/libavformat/matroskaenc.c b/libavformat/matroskaenc.c
+--- a/libavformat/matroskaenc.c
++++ b/libavformat/matroskaenc.c
+@@ -1777,6 +1777,13 @@
+ 
+         // DV Profile 7 EL uses BlockAddID 1; ensure MaxBlockAdditionID reflects this.
+         track->max_blockaddid = FFMAX(track->max_blockaddid, 1);
++        // Streaming cannot backpatch Tracks. A combined Profile 7 HEVC
++        // track with hvcE declares its codec-specific EL BlockAddID up front.
++        if (!IS_SEEKABLE(s->pb, mkv) && par->codec_id == AV_CODEC_ID_HEVC &&
++            dovi->dv_profile == 7 && dovi->bl_present_flag &&
++            dovi->el_present_flag && sd->size)
++            put_ebml_uint(pb, MATROSKA_ID_TRACKMAXBLKADDID,
++                          MATROSKA_BLOCK_ADD_ID_TYPE_OPAQUE);
+     }
+ #endif
+ }

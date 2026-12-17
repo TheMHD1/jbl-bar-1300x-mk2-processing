@@ -1,0 +1,7 @@
+# Controller dependencies (Python 3.11+)
+# The controller uses Home Assistant's Python environment for the local JBL
+# integration component (see docs/INSTALLATION.md about JBL_COMPONENT_ROOT).
+aiohttp>=3.13
+homeassistant>=2026.2
+pychromecast>=14
+cryptography>=41

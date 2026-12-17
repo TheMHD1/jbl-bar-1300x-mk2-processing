@@ -1,0 +1,52 @@
+# Local configuration, credentials, pairing and runtime state
+*.env
+!config.example.env
+.env
+config.json
+connection.json
+controller-key
+pairing-card.html
+state/
+output/
+**/state/
+control/state/
+control/output/
+
+# Build caches and virtual environments
+.venv/
+**/.venv/
+__pycache__/
+*.pyc
+.ruff_cache/
+**/.ruff_cache/
+
+# Vendor firmware, extracted libraries, binaries and build products
+*.so
+*.so.*
+*.elf
+*.i64
+*.rep
+*.gpr
+*.bin
+*.img
+*.ext4
+*.HUI
+*.zip
+*.raw
+*.partial
+*.mkv
+*.flac
+*.wav
+*.o
+dsp-lab/runtime/
+post-render/build/
+control/native-player/build/
+control/seek-lab/build/
+control/kodi/**/resources/__pycache__/
+/vendor/
+downloads/
+unpacked/
+
+# Logs and local test artifacts
+*.log
+*.jsonl

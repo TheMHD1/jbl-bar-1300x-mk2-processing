@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111214">
+<title>JBL Bar 1300X Sound Control</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111214;
+  --panel: #191b1f;
+  --panel-subtle: #15171a;
+  --edge: #303237;
+  --ink: #f4f2ec;
+  --muted: #a8abb3;
+  --low: #858992;
+  --accent: #ff8b58;
+  --accent-dark: #321f19;
+  --success: #a6d6a9;
+  --danger: #ffaba0;
+  --radius: 18px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled, input:disabled { cursor: default; opacity: .5; }
+button, input { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button { transition: background-color .18s, border-color .18s, color .18s; }
+svg { display: block; }
+h1, h2, p { margin: 0; }
+h2 { font-size: 19px; font-weight: 650; letter-spacing: -.025em; }
+.shell { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+.topbar { border-bottom: 1px solid #25262a; }
+.topbar-inner {
+  min-height: 68px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand { display: flex; gap: 11px; align-items: center; font-weight: 650; white-space: nowrap; }
+.brand svg { color: var(--accent); width: 24px; height: 24px; }
+.top-actions { display: flex; gap: 12px; align-items: center; }
+.connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.connection::before, .status-light {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  background: #71757f;
+  border-radius: 50%;
+}
+.connection[data-status="live"]::before, .status-light.online {
+  background: var(--success);
+  box-shadow: 0 0 8px #a6d6a94d;
+}
+.connection[data-status="stale"]::before { background: var(--accent); }
+.icon { width: 18px; height: 18px; flex: 0 0 auto; }
+.button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #212328;
+  border: 1px solid #363940;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: var(--ink);
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 620;
+}
+.button:hover:not(:disabled) { background: #2b2e35; border-color: #525762; }
+.button.primary { color: #1e130e; border-color: var(--accent); background: var(--accent); }
+.button.primary:hover:not(:disabled) { background: #ffa67e; border-color: #ffa67e; }
+main { padding: 28px 0 32px; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(245px, 2fr) minmax(0, 3fr);
+  align-items: center;
+  min-height: 239px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 73% 25%, #353339 0%, #202126 37%, transparent 73%),
+    #1a1b1f;
+}
+.hero-copy { position: relative; z-index: 1; padding: 30px 12px 30px 30px; }
+.hero h1 {
+  max-width: 400px;
+  font-weight: 680;
+  font-size: clamp(30px, 4.4vw, 56px);
+  letter-spacing: -.065em;
+  line-height: 1.04;
+}
+.hero p { margin-top: 13px; color: var(--muted); }
+.hero .read-time { display: block; margin-top: 19px; color: var(--low); font-size: 12px; }
+.speaker-art { width: 100%; height: auto; margin-top: 12px; }
+.device-strip {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.45fr 1fr;
+  border-top: 1px solid #35363b;
+  background: #1c1e22;
+}
+.device-strip > div { min-width: 0; padding: 12px 18px; border-right: 1px solid var(--edge); }
+.device-strip > div:first-child { padding-left: 30px; }
+.device-strip > div:last-child { border-right: 0; }
+.read-label { display: block; margin-bottom: 3px; color: var(--low); font-size: 11px; }
+.device-strip strong { display: block; font-size: 13px; font-weight: 630; }
+.feedback {
+  position: sticky;
+  top: 10px;
+  z-index: 3;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 5px 7px 5px 13px;
+  border: 1px solid #41434b;
+  border-radius: 10px;
+  background: #25272d;
+  color: var(--ink);
+  box-shadow: 0 4px 20px #0006;
+}
+.feedback[data-kind="error"] { border-color: #7c4c44; background: #372623; color: var(--danger); }
+.feedback[data-kind="success"] { color: var(--success); }
+.feedback .button { min-height: 30px; padding: 3px 8px; background: transparent; color: inherit; border-color: transparent; }
+.pairing { padding: 21px; margin-top: 16px; }
+.pairing p { margin-top: 5px; color: var(--muted); }
+.pairing form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 15px; }
+.pairing label { display: grid; gap: 5px; flex: 1 1 200px; max-width: 365px; }
+.pairing input {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  background: var(--panel-subtle);
+  border: 1px solid #454851;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 16px;
+}
+.console { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; margin-top: 16px; }
+.column { min-width: 0; display: grid; gap: 16px; align-content: start; }
+.card { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); }
+.card-padding { padding: 19px 20px; }
+.auto-card {
+  margin-top: 16px;
+  border-color: #594033;
+  background: radial-gradient(ellipse at top right, #3b261d, transparent 65%), var(--panel);
+}
+.auto-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.auto-head h2 { font-size: 23px; }
+.auto-copy { max-width: 46ch; }
+.auto-toggle { min-width: 123px; min-height: 44px; }
+.auto-toggle[aria-disabled="true"] { cursor: default; opacity: .6; }
+.auto-toggle[aria-checked="true"] { color: #ffb594; border-color: #9b563b; background: var(--accent-dark); }
+.auto-toggle[aria-checked="true"]:hover:not(:disabled) { border-color: var(--accent); background: #472b21; }
+.auto-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 18px;
+  margin: 15px 0 0;
+  padding: 13px 0 0;
+  border-top: 1px solid #4b362c;
+}
+.auto-summary dt { color: var(--muted); font-size: 11px; }
+.auto-summary dd { margin: 3px 0 0; color: var(--ink); font-size: 13px; }
+.auto-card[data-has-auto="false"] .auto-summary { grid-template-columns: 1fr; margin: 0; padding: 0; border: 0; }
+#tv-speakers-detail { color: var(--muted); font-size: 12px; }
+#tv-speakers-toggle { min-height: 44px; padding-inline: 0; color: var(--ink); font-weight: 650; }
+#tv-speakers-toggle[aria-disabled="true"] { cursor: default; opacity: .5; }
+#tv-speakers-toggle .switch { flex: 0 0 37px; }
+#auto-detail { color: var(--muted); font-size: 12px; }
+.auto-status { display: flex; align-items: baseline; gap: 7px; font-weight: 650; }
+.auto-status::before {
+  content: '';
+  flex: 0 0 7px;
+  height: 7px;
+  align-self: start;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--low);
+}
+.auto-card[data-enabled="true"] .auto-status::before { background: var(--accent); }
+.auto-resolution {
+  margin-top: 14px;
+  padding: 11px 12px;
+  border: 1px solid #76513d;
+  border-radius: 10px;
+  background: #30231d;
+  color: #f0d3c4;
+  font-size: 13px;
+}
+.auto-resolution-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.auto-resolution-actions .button[aria-disabled="true"] { cursor: default; opacity: .5; }
+.auto-foot { margin-top: 13px; }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.card-head p, .small { margin-top: 4px; font-size: 12px; color: var(--muted); }
+.tag {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: #23252a;
+  border: 1px solid #373941;
+  border-radius: 6px;
+  color: #c2c4cb;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tag.draft { border-color: #9b563b; background: var(--accent-dark); color: #ffb594; }
+.profiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.profile {
+  min-width: 0;
+  min-height: 84px;
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  align-content: center;
+  text-align: left;
+  padding: 9px 10px;
+  background: #202227;
+  border: 1px solid #383b43;
+  border-radius: 10px;
+  color: var(--ink);
+}
+.profile svg { color: var(--muted); width: 18px; height: 18px; margin-bottom: 2px; }
+.profile span { font-size: 13px; font-weight: 660; }
+.profile small { font-size: 11px; color: var(--muted); }
+.profile:hover:not(:disabled) { background: #292b32; border-color: #535762; }
+.profile[aria-pressed="true"] { border-color: #c97453; background: var(--accent-dark); }
+.profile[aria-pressed="true"] svg, .profile[aria-pressed="true"] span { color: #ffae8a; }
+.eq-grid {
+  --slider-height: 122px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding: 7px 3px 9px;
+  border: 1px solid #31343a;
+  border-radius: 11px;
+  background: var(--panel-subtle);
+}
+.eq-grid::before {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  inset: 37px 10px auto;
+  height: calc(var(--slider-height) - 12px);
+  background: linear-gradient(to bottom, #303239 1px, transparent 1px),
+    linear-gradient(to bottom, transparent calc(50% - .5px), #393c43 calc(50% - .5px), #393c43 calc(50% + .5px), transparent calc(50% + .5px)),
+    linear-gradient(to top, #303239 1px, transparent 1px);
+}
+.band { position: relative; display: grid; grid-template-rows: 24px auto 21px; justify-items: center; color: var(--muted); }
+.band output { color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.band output.adjusted { color: var(--accent); }
+.band label { align-self: end; font-size: 11px; white-space: nowrap; }
+.band input {
+  appearance: none;
+  -webkit-appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 33px;
+  height: var(--slider-height);
+  margin: 0;
+  background: linear-gradient(to right, transparent calc(50% - 1.5px), #4a4e57 calc(50% - 1.5px), #4a4e57 calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  border-radius: 6px;
+  cursor: ns-resize;
+}
+.band input::-webkit-slider-runnable-track { width: 100%; background: transparent; }
+.band input::-moz-range-track { width: 100%; background: transparent; }
+.band input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 13px;
+  margin-left: 5.5px;
+  background: #d3d5da;
+  border: 1px solid #b0b4bc;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px #000a;
+}
+.band input::-moz-range-thumb {
+  width: 21px;
+  height: 12px;
+  background: #d3d5da;
+  border: 1px solid #b0b4bc;
+  border-radius: 4px;
+  box-shadow: 0 2px 5px #000a;
+}
+.band input.adjusted::-webkit-slider-thumb { background: var(--accent); border-color: #ffaf8b; }
+.band input.adjusted::-moz-range-thumb { background: var(--accent); border-color: #ffaf8b; }
+.eq-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.eq-note { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--panel-subtle); border: 1px solid var(--edge); border-radius: 10px; }
+.segmented button {
+  min-height: 36px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.segmented button:hover:not(:disabled) { background: #2a2c32; }
+.segmented button[aria-pressed="true"] { border-color: #9b563b; background: var(--accent-dark); color: #ffad88; }
+.rear-list { display: flex; flex-wrap: wrap; gap: 7px 13px; margin-top: 11px; }
+.rear-list span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.mode-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; }
+.mode-row + .mode-row { border-top: 1px solid var(--edge); }
+.mode-row strong { font-size: 13px; font-weight: 630; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 4px 0 4px 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 37px;
+  height: 21px;
+  border: 1px solid #4a4e58;
+  border-radius: 99px;
+  background: #282b31;
+}
+.switch::after { content: ''; position: absolute; inset: 3px auto auto 3px; width: 13px; height: 13px; border-radius: 50%; background: #a8abb4; transition: transform .18s; }
+.toggle[aria-checked="true"] .switch { border-color: #a75c40; background: #48291e; }
+.toggle[aria-checked="true"] .switch::after { transform: translateX(16px); background: var(--accent); }
+.backup-actions { display: grid; justify-items: stretch; gap: 8px; margin-top: 13px; }
+.playback { margin-top: 16px; }
+.playback summary { padding: 15px 20px; cursor: pointer; font-weight: 650; }
+.playback-content { padding: 0 20px 16px; }
+.playback-content .small { margin: 0 0 10px; }
+#long-pause-row { margin: 0 0 15px; }
+#long-pause-row .small { margin-top: 8px; }
+#immersive-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px;
+  margin: 0 0 16px; padding: 13px; border: 1px solid #714530; border-radius: 12px; background: #281f1b; }
+#immersive-row .small { flex: 1 1 230px; margin: 0; color: #e8cfc0; line-height: 1.45; }
+.playback-modes { display: flex; flex-wrap: wrap; gap: 7px; }
+.playback-modes .button[aria-pressed="true"] { border-color: #9b563b; background: var(--accent-dark); color: #ffad88; }
+.footer { margin-top: 15px; color: var(--low); font-size: 11px; }
+@media (max-width: 820px) {
+  .shell { width: min(710px, calc(100% - 32px)); }
+  .console, .column { display: contents; }
+  .console .card { margin-top: 14px; }
+  .backup-actions { display: flex; flex-wrap: wrap; }
+  .hero-copy { padding-left: 20px; }
+  .device-strip > div:first-child { padding-left: 20px; }
+}
+@media (max-width: 570px) {
+  .topbar-inner { min-height: 58px; }
+  .brand { gap: 7px; font-size: 13px; }
+  .brand svg { width: 20px; }
+  .top-actions { gap: 8px; }
+  .top-actions .button { width: 36px; min-height: 36px; padding: 4px; }
+  .refresh-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  main { padding-top: 15px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { padding: 19px 16px 0; }
+  .hero h1 { font-size: clamp(30px, 8.5vw, 46px); }
+  .hero p { margin-top: 7px; font-size: 12px; }
+  .hero .read-time { margin-top: 7px; }
+  .speaker-art { margin-top: 0; }
+  .device-strip { grid-template-columns: 1fr 1fr; }
+  .device-strip > div, .device-strip > div:first-child { padding: 9px 12px; }
+  .device-strip > div:nth-child(2) { border-right: 0; }
+  .device-strip > div:nth-child(n+3) { border-top: 1px solid var(--edge); }
+  .card-padding { padding: 15px 13px; }
+  .auto-head { gap: 10px; }
+  .auto-toggle { min-width: 112px; }
+  .auto-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auto-summary > div:first-child { grid-column: 1 / -1; }
+  .profiles { gap: 6px; }
+  .profile { padding: 9px 7px; }
+  .profile small { font-size: 10px; }
+  .band input { width: 34px; }
+  .band input::-webkit-slider-thumb { margin-left: 6px; }
+}
+@media (max-width: 340px) {
+  .shell { width: calc(100% - 20px); }
+  .profiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card-padding { padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/></svg>
+      Sound control
+    </div>
+    <div class="top-actions">
+      <span id="connection" class="connection" role="status">Pairing required</span>
+      <button id="refresh" type="button" class="button" disabled>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5M20 11a8 8 0 1 0-.8 5"/></svg>
+        <span class="refresh-text">Refresh</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="device-name">
+    <div class="hero-copy">
+      <h1 id="device-name">JBL Bar 1300X</h1>
+      <p>Soundbar settings and Ugoos playback controls.</p>
+      <time id="read-time" class="read-time" hidden></time>
+    </div>
+    <svg class="speaker-art" viewBox="0 0 690 224" aria-hidden="true">
+      <defs>
+        <linearGradient id="top-metal" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#48494e"/><stop offset=".48" stop-color="#2c2d32"/><stop offset="1" stop-color="#17181a"/>
+        </linearGradient>
+        <linearGradient id="front-metal" x2="0" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#232529"/><stop offset=".57" stop-color="#131417"/><stop offset="1" stop-color="#191b1f"/>
+        </linearGradient>
+        <linearGradient id="sub-metal" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#35363c"/><stop offset="1" stop-color="#15161a"/>
+        </linearGradient>
+        <pattern id="mesh" width="3" height="2.7" patternUnits="userSpaceOnUse">
+          <circle cx=".7" cy=".7" r=".54" fill="#5a5d65" opacity=".7"/><circle cx="2.2" cy="2.05" r=".54" fill="#50535a" opacity=".55"/>
+        </pattern>
+        <radialGradient id="art-shadow">
+          <stop stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="led-glow" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="2"/></filter>
+      </defs>
+      <ellipse cx="351" cy="181" rx="335" ry="24" fill="url(#art-shadow)"/>
+      <ellipse cx="587" cy="156" rx="104" ry="22" fill="url(#art-shadow)" opacity=".6"/>
+      <g opacity=".84" stroke="#494a51" stroke-width=".8" stroke-linejoin="round">
+        <path d="M535 63l16-14h71l17 10-17 13-87 1z" fill="url(#top-metal)"/>
+        <path d="M622 72l17-13v87l-17 11z" fill="#15161a"/>
+        <path d="M535 64h84q4 0 4 4v84q0 5-5 5h-80q-4 0-4-5V69q0-5 1-5z" fill="url(#sub-metal)"/>
+        <path d="M539 75v66m78-66v66" stroke="#24262a" opacity=".7"/>
+        <path d="M540 156v4h10v-3m60 0v3h9v-4" stroke="#151619" fill="#141518"/>
+      </g>
+      <g stroke-width=".9" stroke-linejoin="round">
+        <path d="M132 135l10-14q2-3 7-3h377q4 0 7 4l12 15-5 7H135z" fill="url(#top-metal)" stroke="#63646a"/>
+        <path d="M143 122h383" stroke="#74757b" opacity=".35"/>
+        <path d="M168 123h88v7h-93zM417 123h89l4 7h-93z" fill="url(#mesh)" opacity=".73"/>
+        <rect x="130" y="135" width="417" height="33" rx="7" fill="url(#front-metal)" stroke="#52545a"/>
+        <rect x="133" y="138" width="411" height="27" rx="4" fill="url(#mesh)" opacity=".85"/>
+        <path d="M136 162q1 3 8 3h389q8 0 9-3" fill="none" stroke="#26282c"/>
+        <rect x="318" y="145" width="40" height="10" rx="2" fill="#141519" opacity=".92"/>
+        <path d="M332 149h12m-9 3h6" id="bar-led-glow" stroke="#777a81" stroke-width="1.8" stroke-linecap="round" filter="url(#led-glow)"/>
+        <path d="M332 149h12m-9 3h6" id="bar-led" stroke="#777a81" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+      <g stroke-width=".9" stroke-linejoin="round">
+        <path d="M39 141l9-13 3-2h61l4 3 7 13-5 4H42zM554 141l8-13 3-2h60l4 2 9 13-6 5h-74z" fill="url(#top-metal)" stroke="#63646a"/>
+        <path d="M52 129h56l4 6H48zM566 129h57l5 6h-65z" fill="url(#mesh)" opacity=".7"/>
+        <rect x="38" y="141" width="85" height="27" rx="6" fill="url(#front-metal)" stroke="#52545a"/>
+        <rect x="554" y="141" width="85" height="27" rx="6" fill="url(#front-metal)" stroke="#52545a"/>
+        <rect x="40" y="143" width="81" height="23" rx="4" fill="url(#mesh)" opacity=".9"/>
+        <rect x="556" y="143" width="81" height="23" rx="4" fill="url(#mesh)" opacity=".9"/>
+        <circle id="art-left" cx="113" cy="155" r="1.1" fill="#777a81"/>
+        <circle id="art-right" cx="564" cy="155" r="1.1" fill="#777a81"/>
+      </g>
+    </svg>
+    <div class="device-strip" aria-label="Playback status">
+      <div><span class="read-label">Source</span><strong id="source">—</strong></div>
+      <div><span class="read-label">Audio format</span><strong id="format">—</strong></div>
+      <div><span class="read-label">Rear speakers</span><strong id="rear-state">—</strong></div>
+      <div><span class="read-label">Audio sync</span><strong id="sync">—</strong></div>
+    </div>
+  </section>
+
+  <div id="feedback" class="feedback" hidden>
+    <span id="feedback-text" role="status" aria-atomic="true"></span>
+    <button id="dismiss" type="button" class="button" aria-label="Dismiss message">✕</button>
+  </div>
+  <section id="pairing" class="card pairing" aria-labelledby="pairing-title" hidden>
+    <h2 id="pairing-title">Pair with the console</h2>
+    <p>Enter your pairing code to read and control the soundbar.</p>
+    <form id="pair-form">
+      <label for="pair-key">Pairing code
+        <input id="pair-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <button id="pair-submit" class="button primary" type="submit">Connect</button>
+    </form>
+  </section>
+
+  <section id="auto-card" class="card card-padding auto-card" aria-labelledby="auto-title" hidden>
+    <div id="auto-head" class="auto-head">
+      <div>
+        <h2 id="auto-title">Auto</h2>
+        <p class="small auto-copy" id="auto-copy">Press Play in Kodi. Auto matches the JBL EQ for Dolby and DTS, enhances compatible PCM and keeps HDMI open for long pauses.</p>
+      </div>
+      <button id="auto-toggle" class="button primary auto-toggle" type="button" role="switch" aria-labelledby="auto-title" aria-describedby="auto-copy" aria-checked="false" disabled>Turn Auto on</button>
+    </div>
+    <dl class="auto-summary">
+      <div id="auto-playback-row" role="status" aria-atomic="true">
+        <dt>Playback</dt>
+        <dd id="auto-label" class="auto-status">Auto off</dd>
+        <dd id="auto-detail" class="small" hidden></dd>
+      </div>
+      <div id="auto-hold-row" role="status" hidden>
+        <dt>HDMI hold</dt>
+        <dd id="auto-hold"></dd>
+      </div>
+      <div id="auto-tv-row" hidden>
+        <dt id="tv-speakers-title">TV speakers</dt>
+        <dd id="tv-speakers-control" hidden>
+          <button id="tv-speakers-toggle" class="toggle" type="button" role="switch" aria-labelledby="tv-speakers-title" aria-describedby="auto-tv tv-speakers-detail" aria-checked="false" disabled>
+            <span id="tv-speakers-value" aria-hidden="true">JBL only</span>
+            <span class="switch" aria-hidden="true"></span>
+          </button>
+        </dd>
+        <dd id="auto-tv" role="status" hidden></dd>
+        <dd id="tv-speakers-detail" hidden></dd>
+      </div>
+    </dl>
+    <div id="auto-resolution" class="auto-resolution" hidden>
+      <p id="auto-resolution-note" role="status"></p>
+      <div id="auto-resolution-actions" class="auto-resolution-actions" role="group" aria-label="Resolve Kodi HDMI hold">
+        <button class="button" type="button" data-auto-resolution="keep" aria-describedby="auto-resolution-note">Keep Kodi setting</button>
+        <button class="button" type="button" data-auto-resolution="restore" aria-describedby="auto-resolution-note">Restore 10 minutes</button>
+      </div>
+    </div>
+    <p id="auto-foot" class="small auto-foot">Atmos, DTS:X and lossless passthrough stay intact. Compatible PCM video may reopen once. Manual choices take priority for this track.</p>
+  </section>
+
+  <div class="console">
+    <div class="column">
+      <section class="card card-padding" aria-labelledby="profiles-title">
+        <div class="card-head">
+          <div><h2 id="profiles-title">Sound profiles</h2><p>Tap a profile to apply its EQ on the bar.</p></div>
+          <span id="active-profile" class="tag">Waiting for bar</span>
+        </div>
+        <div id="profiles" class="profiles"></div>
+      </section>
+      <section class="card card-padding" aria-labelledby="eq-title">
+        <div class="card-head">
+          <div><h2 id="eq-title">Seven-band EQ</h2><p>Native EQ gain in dB</p></div>
+          <span id="draft-status" class="tag">−3 to +3 dB</span>
+        </div>
+        <div id="eq-grid" class="eq-grid"></div>
+        <div class="eq-actions">
+          <button id="save" class="button primary" type="button" disabled>Save custom</button>
+          <button id="discard" class="button" type="button" hidden>Discard edits</button>
+          <button id="pin" class="button" type="button" disabled>Save as My mix</button>
+        </div>
+        <p id="eq-note" class="eq-note" hidden></p>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card card-padding" aria-labelledby="rears-title">
+        <div class="card-head"><div><h2 id="rears-title">Rear speaker level</h2><p id="rear-note">Available with both rears detached and online.</p></div></div>
+        <div class="segmented" role="group" aria-label="Rear speaker level">
+          <button type="button" data-level="1" aria-pressed="false" disabled>LOW</button>
+          <button type="button" data-level="2" aria-pressed="false" disabled>MID</button>
+          <button type="button" data-level="3" aria-pressed="false" disabled>HIGH</button>
+        </div>
+        <div id="rear-list" class="rear-list"></div>
+      </section>
+      <section class="card card-padding" aria-labelledby="modes-title">
+        <div class="card-head"><h2 id="modes-title">Soundbar modes</h2></div>
+        <p class="small" id="mode-note">Choose a mode for this input.</p>
+        <div class="playback-modes" role="group" aria-label="Soundbar modes">
+          <button class="button" data-scene="movie" type="button" disabled>Movie</button>
+          <button class="button" data-scene="music" type="button" disabled>Music</button>
+          <button class="button" data-scene="standard" type="button" disabled>Standard</button>
+          <button id="match-input" class="button" data-scene="match" type="button" disabled>Match input</button>
+        </div>
+        <div class="mode-row">
+          <strong id="pure-label">PureVoice</strong>
+          <button class="toggle" data-mode="pure" type="button" role="switch" aria-labelledby="pure-label" aria-checked="false" disabled><span class="toggle-value" aria-hidden="true">—</span><span class="switch" aria-hidden="true"></span></button>
+        </div>
+        <div class="mode-row">
+          <strong id="smart-label">Smart Mode</strong>
+          <button class="toggle" data-mode="smart" type="button" role="switch" aria-labelledby="smart-label" aria-checked="false" disabled><span class="toggle-value" aria-hidden="true">—</span><span class="switch" aria-hidden="true"></span></button>
+        </div>
+        <div class="mode-row">
+          <strong id="personal-label">Personal Listening</strong>
+          <button class="toggle" data-mode="personal" type="button" role="switch" aria-labelledby="personal-label" aria-checked="false" disabled><span class="toggle-value" aria-hidden="true">—</span><span class="switch" aria-hidden="true"></span></button>
+        </div>
+      </section>
+      <section class="card card-padding" aria-labelledby="backup-title">
+        <h2 id="backup-title">Restore settings</h2>
+        <p id="backup-status" class="small">Backup status appears after connecting.</p>
+        <div class="backup-actions">
+          <button id="undo" class="button" type="button" disabled>Undo last change</button>
+          <button id="original" class="button" type="button" disabled>Return to saved settings</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <details id="playback" class="card playback">
+    <summary>Ugoos playback</summary>
+    <div class="playback-content">
+      <div id="immersive-row" hidden>
+        <button class="button primary" id="immersive" type="button" aria-describedby="immersive-note" disabled>Immersive Match</button>
+        <p class="small" id="immersive-note"></p>
+      </div>
+      <p id="playback-note" class="small">Playback availability appears after connecting.</p>
+      <div id="long-pause-row" hidden>
+        <button id="long-pause" class="button" type="button" disabled>Long pause</button>
+        <p id="long-pause-note" class="small"></p>
+      </div>
+      <div id="resume-row" hidden>
+        <button class="button" id="resume" type="button" disabled>Continue enhanced</button>
+      </div>
+      <div class="playback-modes" role="group" aria-label="Ugoos playback mode">
+        <button class="button" data-playback="original" type="button" aria-pressed="false" disabled>Original</button>
+        <button class="button" data-playback="surround-plus" type="button" aria-pressed="false" disabled>Surround Plus</button>
+        <button class="button" data-playback="cinema-plus" type="button" aria-pressed="false" disabled>Cinema Plus</button>
+        <button class="button" data-playback="rear-clarity" type="button" aria-pressed="false" disabled>Rear Clarity</button>
+        <button class="button" data-playback="night-cinema" type="button" aria-pressed="false" disabled>Night Cinema</button>
+        <button class="button" data-playback="bass-focus" type="button" aria-pressed="false" disabled>Bass Focus</button>
+        <button class="button" data-playback="wide" type="button" aria-pressed="false" disabled>Flex Wide</button>
+        <button class="button" data-playback="clear" type="button" aria-pressed="false" disabled>MK2 Voice + Details</button>
+        <button class="button" data-playback="voice" type="button" aria-pressed="false" disabled>MK2 Voice</button>
+        <button class="button" data-playback="details" type="button" aria-pressed="false" disabled>SmartDetails</button>
+        <button class="button" data-playback="room-mono" type="button" aria-pressed="false" disabled>Mono room</button>
+        <button class="button" data-playback="room-stereo" type="button" aria-pressed="false" disabled>Stereo room</button>
+      </div>
+      <div id="jumps" hidden>
+        <p class="small">Skip through this video</p>
+        <div class="playback-modes" role="group" aria-label="Skip through enhanced playback">
+          <button class="button" type="button" data-jump="-120">−2 min</button>
+          <button class="button" type="button" data-jump="-30">−30 sec</button>
+          <button class="button" type="button" data-jump="30">+30 sec</button>
+          <button class="button" type="button" data-jump="120">+2 min</button>
+        </div>
+      </div>
+    </div>
+  </details>
+  <p id="firmware" class="footer" hidden></p>
+</main>
+<script>
+"use strict";
+
+const profileOptions = [
+  ["balanced", "Balanced", "Everyday listening", "M3 8v8m5-12v16m4-9v2m4-6v10m5-12v14"],
+  ["dialogue", "Dialogue", "Bring voices forward", "M4 5h16v11h-8l-5 3v-3H4zM8 9h8m-8 3h5"],
+  ["music", "Music", "Bass and sparkle", "M10 17V5l10-2v12M10 6l10-2M10 17c0 2-5 3-5 1s5-3 5-1zm10-2c0 2-5 3-5 1s5-3 5-1z"],
+  ["late", "Late Night", "Less low end", "M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"],
+  ["neutral", "Neutral", "Flat user EQ", "M3 12h18m-15-2v4m6-4v4m6-4v4"],
+  ["detail", "Detail", "Lift the upper range", "M3 17l5-5 3 2 8-8m-4 0h4v4"],
+  ["my_mix", "My mix", "Your saved profile", "M6 4h12v16l-6-4-6 4z"]
+];
+const frequencies = [125, 250, 500, 1000, 2000, 4000, 8000];
+const $ = id => document.getElementById(id);
+const rearButtons = [...document.querySelectorAll("[data-level]")];
+const modeButtons = [...document.querySelectorAll("[data-mode]")];
+const playbackButtons = [...document.querySelectorAll("[data-playback]")];
+const resolutionButtons = [...document.querySelectorAll("[data-auto-resolution]")];
+const profileButtons = new Map();
+const actionsWithNewEq = new Set(["eq", "profile", "scene", "undo", "original"]);
+const clock = new Intl.DateTimeFormat("en-CA", {
+  hour: "numeric", minute: "2-digit", second: "2-digit"
+});
+const storageName = "jbl-console-key";
+let key = "";
+let state = null;
+let draft = null;
+let busy = false;
+let stale = false;
+let autoChanging = false;
+let autoReading = false;
+let autoReadFailed = false;
+
+function readKey() {
+  try { key = sessionStorage.getItem(storageName) || ""; } catch {}
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  if (fragment.has("key")) {
+    storeKey(fragment.get("key") || "");
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
+}
+
+function storeKey(value) {
+  key = value;
+  try {
+    if (value) sessionStorage.setItem(storageName, value);
+    else sessionStorage.removeItem(storageName);
+  } catch {}
+}
+
+function setFeedback(message, kind = "info") {
+  $("feedback").dataset.kind = kind;
+  $("feedback").hidden = !message;
+  $("feedback-text").textContent = message;
+  $("dismiss").hidden = busy;
+}
+
+function parseOn(value) {
+  const normalized = String(value).toLowerCase();
+  if (["true", "1", "on"].includes(normalized)) return true;
+  if (["false", "0", "off"].includes(normalized)) return false;
+  return null;
+}
+
+function sameGains(a, b) {
+  return Array.isArray(a) && Array.isArray(b) && a.length === 7 &&
+    b.length === 7 && a.every((gain, i) => gain === b[i]);
+}
+
+function getBandLabel(freq) {
+  return freq >= 1000 ? (freq / 1000) + "k" : String(freq);
+}
+
+function gainText(gain) {
+  if (gain === null) return "—";
+  if (gain === 0) return "0";
+  return (gain > 0 ? "+" : "−") + Math.abs(gain);
+}
+
+function fitRange(gain) {
+  return Math.min(3, Math.max(-3, Math.round(gain * 2) / 2));
+}
+
+function online(rear) {
+  return String(rear?.status).toLowerCase() === "online";
+}
+
+function detachedOnline(rear) {
+  return online(rear) && parseOn(rear.docked) === false;
+}
+
+function rearLabel(channel, rear) {
+  if (!rear) return channel + " —";
+  const battery = rear.battery;
+  const percent = battery !== null && battery !== undefined && battery !== "" &&
+    Number.isFinite(Number(battery)) && Number(battery) >= 0 && Number(battery) <= 100 ?
+    " · " + battery + "%" : "";
+  if (parseOn(rear.docked) === true) {
+    return channel + (parseOn(rear.charging) === true ? " charging" : " docked") + percent;
+  }
+  return channel + (online(rear) ? "" : " offline") + percent;
+}
+
+function canChangeRear(left, right) {
+  return detachedOnline(left) && detachedOnline(right) &&
+    parseOn(state?.personal) === false && String(state?.rear?.status).toLowerCase() === "detached" &&
+    [1, 2, 3].includes(Number(state?.rear?.volume)) &&
+    Number(left.volume) === Number(state.rear.volume) && Number(right.volume) === Number(state.rear.volume);
+}
+
+function buildProfileButtons() {
+  for (const [id, name, description, path] of profileOptions) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "profile";
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg><span></span><small></small>';
+    button.querySelector("span").textContent = name;
+    button.querySelector("small").textContent = description;
+    button.addEventListener("click", () => apply("profile", id, name + " applied."));
+    profileButtons.set(id, button);
+    $("profiles").append(button);
+  }
+}
+
+const sliders = frequencies.map((freq, i) => {
+  const band = document.createElement("div");
+  band.className = "band";
+  const output = document.createElement("output");
+  const input = document.createElement("input");
+  const label = document.createElement("label");
+  input.type = "range";
+  input.min = "-3";
+  input.max = "3";
+  input.step = "0.5";
+  input.id = "band-" + i;
+  input.setAttribute("aria-label", freq + " Hz gain");
+  input.setAttribute("aria-orientation", "vertical");
+  output.setAttribute("for", input.id);
+  label.htmlFor = input.id;
+  label.textContent = getBandLabel(freq);
+  input.addEventListener("input", () => {
+    draft = (draft || state.eq.gains).map(fitRange);
+    draft[i] = Number(input.value);
+    renderEq();
+  });
+  band.append(output, input, label);
+  $("eq-grid").append(band);
+  return { input, output };
+});
+
+function editable() {
+  return Boolean(state && key && !busy && !stale && !state.immersive_match?.active);
+}
+
+function hasEdits() {
+  return Boolean(draft && state && !sameGains(draft, state.eq.gains));
+}
+
+function autoState() {
+  const auto = state?.auto;
+  return typeof auto?.enabled === "boolean" ? auto : null;
+}
+
+function tvSpeakersState() {
+  const speakers = state?.tv_speakers;
+  return typeof speakers?.enabled === "boolean" || speakers?.enabled === null ? speakers : null;
+}
+
+function canToggleTvSpeakers(speakers) {
+  return speakers?.enabled === true || (speakers?.enabled === false && speakers.ready === true);
+}
+
+function statusText(id, value) {
+  const element = $(id);
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function renderTvSpeakers(auto) {
+  const speakers = tvSpeakersState();
+  const value = speakers?.enabled === true ? "TV + JBL" : speakers?.enabled === false ? "JBL only" : "Unavailable";
+  const liveStatus = !speakers || speakers.enabled === true ? auto?.tv : "";
+  const status = liveStatus || speakers?.label || (speakers?.active ? "TV speakers active" : "");
+  const detail = speakers?.detail || "";
+  $("auto-tv-row").hidden = !speakers && !status;
+  $("auto-tv").hidden = !status || Boolean(speakers && status === value);
+  statusText("auto-tv", status);
+  $("tv-speakers-detail").hidden = !detail;
+  statusText("tv-speakers-detail", detail);
+  $("tv-speakers-control").hidden = !speakers;
+  const toggle = $("tv-speakers-toggle");
+  toggle.disabled = stale || !key || !canToggleTvSpeakers(speakers);
+  toggle.setAttribute("aria-disabled", String(busy || toggle.disabled));
+  toggle.setAttribute("aria-checked", String(speakers?.enabled === true));
+  statusText("tv-speakers-value", value);
+}
+
+function renderAuto() {
+  const auto = autoState();
+  const card = $("auto-card");
+  card.hidden = !auto && !tvSpeakersState();
+  card.dataset.hasAuto = String(Boolean(auto));
+  card.setAttribute("aria-labelledby", auto ? "auto-title" : "tv-speakers-title");
+  $("auto-head").hidden = !auto;
+  $("auto-playback-row").hidden = !auto;
+  $("auto-hold-row").hidden = !auto?.hold;
+  $("auto-foot").hidden = !auto;
+  $("auto-resolution").hidden = auto?.needs_resolution !== true;
+  renderTvSpeakers(auto);
+  if (!auto) return;
+  card.dataset.enabled = String(auto.enabled);
+  $("auto-toggle").disabled = stale || !key;
+  $("auto-toggle").setAttribute("aria-disabled", String(busy || stale || !key));
+  $("auto-toggle").setAttribute("aria-checked", String(auto.enabled));
+  statusText("auto-toggle", autoChanging ? "Updating Auto…" : auto.enabled ? "Turn Auto off" : "Turn Auto on");
+  statusText("auto-label", auto.label || (auto.enabled ? "Auto on" : "Auto off"));
+  const detail = autoReadFailed ? "Auto status could not refresh. Showing the last reported status." : auto.detail || "";
+  statusText("auto-detail", detail);
+  $("auto-detail").hidden = !detail;
+  statusText("auto-hold", auto.hold || "");
+  $("auto-resolution-actions").hidden = auto.enabled;
+  statusText("auto-resolution-note", auto.enabled ?
+    "Kodi’s HDMI hold setting could not be confirmed. Turn Auto off to review it." :
+    "Kodi’s HDMI hold setting could not be confirmed. Keep the current setting or restore the 10-minute timeout.");
+  for (const button of resolutionButtons) {
+    button.setAttribute("aria-disabled", String(busy || stale || !key));
+  }
+}
+
+function renderEq() {
+  const active = String(state?.eq?.active) === "0";
+  const gains = active ? draft || state.eq.gains : null;
+  const dirty = hasEdits();
+  const outsideGrid = gains?.some(gain => fitRange(gain) !== gain);
+  sliders.forEach(({input, output}, i) => {
+    const gain = gains ? gains[i] : null;
+    input.value = String(gain === null ? 0 : fitRange(gain));
+    input.disabled = !(active && editable());
+    input.setAttribute("aria-valuetext", gain === null ? "Unavailable" : gain + " dB");
+    input.classList.toggle("adjusted", gain !== null && gain !== 0);
+    output.classList.toggle("adjusted", gain !== null && gain !== 0);
+    output.value = gainText(gain);
+  });
+  $("save").disabled = !(active && dirty && editable());
+  $("discard").hidden = !dirty;
+  $("discard").disabled = busy;
+  $("pin").disabled = !(active && !dirty && editable() && !outsideGrid &&
+    !sameGains(state.profiles?.my_mix, state.eq.gains));
+  $("pin").textContent = state?.profiles?.my_mix ? "Update My mix" : "Save as My mix";
+  $("draft-status").textContent = dirty ? "Unsaved edits" : "−3 to +3 dB";
+  $("draft-status").classList.toggle("draft", dirty);
+  const note = state?.immersive_match?.active ? "Immersive Match has a temporary EQ. End it in Ugoos playback to edit the bands." :
+    state && !active ? "Apply a sound profile to use the seven-band EQ." :
+    outsideGrid ? "Editing brings all bands into the displayed range and step size." : "";
+  $("eq-note").textContent = note;
+  $("eq-note").hidden = !note;
+}
+
+function render() {
+  const ready = editable();
+  const autoEnabled = autoState()?.enabled === true;
+  renderAuto();
+  $("connection").textContent = busy ? "Working…" : !key ? "Pairing required" :
+    stale ? "Refresh needed" : state ? "Connected" : "Disconnected";
+  $("connection").dataset.status = stale ? "stale" : state && !busy ? "live" : "idle";
+  $("pairing").hidden = Boolean(key);
+  $("refresh").disabled = !key || busy;
+  $("pair-submit").disabled = busy;
+  $("dismiss").hidden = busy;
+
+  const led = state && !stale ? "#ff976b" : "#777a81";
+  $("bar-led").setAttribute("stroke", led);
+  $("bar-led-glow").setAttribute("stroke", led);
+  const readTime = new Date(state?.at || NaN);
+  $("read-time").hidden = !Number.isFinite(readTime.valueOf());
+  if (!$("read-time").hidden) {
+    $("read-time").dateTime = readTime.toISOString();
+    $("read-time").textContent = "Read at " + clock.format(readTime);
+  }
+
+  const input = state?.input;
+  $("source").textContent = input ? String(input).replace(/^HDMI\s*(\d+)$/i, "HDMI $1") : "—";
+  const atmos = parseOn(state?.stream?.is_atmos);
+  const track = input === "HDMI1" && state?.playback?.mode === "original" ? state.playback.immersive : null;
+  $("format").textContent = atmos === true ? "Dolby Atmos" : track?.label ? track.label + " · Kodi" : state?.ugoos_pcm ?
+      "PCM · " + state.ugoos_pcm.channels + " ch" : atmos === false ? "Atmos inactive" : "—";
+  $("sync").textContent = state?.sync ?? "—";
+
+  const left = state?.rears?.find(rear => rear.channel === "left");
+  const right = state?.rears?.find(rear => rear.channel === "right");
+  const connected = [left, right].filter(detachedOnline).length;
+  $("rear-state").textContent = !state ? "—" : connected === 2 ? "Both detached" :
+    connected === 1 ? "1 detached online" : [left, right].every(rear => parseOn(rear?.docked) === true) ? "Both docked" : "Check connections";
+  const rearReady = canChangeRear(left, right);
+  $("rear-note").textContent = rearReady ? "Level for both detached speakers." :
+    parseOn(state?.personal) === true ? "Available after turning off Personal Listening." :
+    "Available with both rears detached and online.";
+  $("rear-list").replaceChildren(...[[left, "Left"], [right, "Right"]].map(([rear, label]) => {
+    const status = document.createElement("span");
+    const light = document.createElement("i");
+    light.className = "status-light" + (online(rear) ? " online" : "");
+    light.setAttribute("aria-hidden", "true");
+    status.append(light, rearLabel(label, rear));
+    $("art-" + label.toLowerCase()).setAttribute("fill", online(rear) && !stale ? "#a6d6a9" : "#777a81");
+    return status;
+  }));
+  for (const button of rearButtons) {
+    button.disabled = !ready || !rearReady;
+    button.setAttribute("aria-pressed", String(Number(state?.rear?.volume) === Number(button.dataset.level)));
+  }
+
+  const active = String(state?.eq?.active) === "0";
+  let matchingProfile = null;
+  for (const [id, name] of profileOptions) {
+    if (active && sameGains(state.eq.gains, state.profiles?.[id])) matchingProfile = name;
+  }
+  for (const [id, name] of profileOptions) {
+    const button = profileButtons.get(id);
+    button.hidden = id === "my_mix" && !state?.profiles?.my_mix;
+    button.disabled = !ready || !state?.profiles?.[id];
+    button.setAttribute("aria-pressed", String(matchingProfile === name));
+  }
+  $("active-profile").textContent = matchingProfile || (state ? active ? "Custom active" : "Bar preset active" : "Waiting for bar");
+
+  $("mode-note").textContent = state?.video_input ? "Apply EQ, Smart Mode and PureVoice together. Movie also selects High for connected, detached rears." : "Music and Standard apply the EQ for this input.";
+  $("match-input").hidden = autoEnabled;
+  for (const button of document.querySelectorAll("[data-scene]")) {
+    button.disabled = button.hidden || !ready || !active || (button.dataset.scene === "movie" && !state?.video_input);
+  }
+  for (const button of modeButtons) {
+    const value = parseOn(state?.[button.dataset.mode]);
+    button.disabled = !ready || value === null || (button.dataset.mode === "pure" && parseOn(state.personal));
+    button.setAttribute("aria-checked", String(value === true));
+    button.querySelector(".toggle-value").textContent = value === null ? "—" : value ? "On" : "Off";
+  }
+  $("undo").disabled = !ready || !state?.undo_available;
+  $("original").disabled = !ready || !state?.backup_available;
+  $("backup-status").textContent = !state ? "Backup status appears after connecting." :
+    state.backup_available ? "Original setup saved. You can restore it here." : "Original setup backup unavailable.";
+  const firmware = state?.device?.firmware;
+  $("firmware").hidden = !firmware;
+  $("firmware").textContent = firmware ? "Firmware " + firmware : "";
+  const playback = state?.playback;
+  const hold = state?.long_pause;
+  $("long-pause-row").hidden = autoEnabled || !hold || (!hold.active && (!playback?.idle || input !== "HDMI1"));
+  $("long-pause").disabled = !ready || !playback?.idle || $("long-pause-row").hidden || Boolean(hold?.active && !hold?.id);
+  $("long-pause").textContent = hold?.active ? (playback?.idle ? "Cancel Long pause" : "Long pause active") : "Long pause";
+  $("long-pause-note").textContent = hold?.warning || (hold?.active ?
+    "HDMI stays open for this session. The ten-minute timeout returns after Stop." :
+    "Select before a movie to keep HDMI audio connected during long pauses.");
+  const match = state?.immersive_match;
+  const matching = match?.active === true;
+  $("immersive-row").hidden = !matching && (autoEnabled || !track?.track_token);
+  $("immersive").disabled = Boolean(busy || stale || !key || $("immersive-row").hidden);
+  $("immersive").textContent = matching ? "End Immersive Match" : "Immersive Match";
+  $("immersive-note").textContent = match?.warning || (matching ?
+    (match.summary?.format || "Original audio") + " · Temporary JBL EQ. Stop or change tracks to restore the previous curve." :
+    "Keep " + (track?.label || "original audio") + " playing. Analyze the current passage with MK2 processing and apply a temporary JBL EQ.");
+  $("playback-note").textContent = matching ? "End Immersive Match before choosing another sound setting." :
+    autoEnabled && playback?.available && !playback.reason ? "Choose a playback mode to override Auto for this title." :
+    track?.track_token ? "The enhanced playback modes below use decoded channels. Original keeps the HDMI soundtrack." : playback?.reason ||
+    (playback?.available ? (playback.mode === "original" ? "Choose a mode for the current video." : playback.seekable ? "Use Kodi’s normal pause and seek controls." : "Use Skip below for this stream.") :
+    state ? "Playback mode unavailable." : "Playback availability appears after connecting.");
+  $("jumps").hidden = !playback?.available || playback.mode === "original";
+  const savedMode = playbackButtons.find(button => button.dataset.playback === playback?.resume_mode);
+  $("resume-row").hidden = !playback?.available || playback.mode !== "original" || !playback.resume_id ||
+    !Number.isInteger(playback.resume_ms) || !savedMode;
+  $("resume").disabled = !ready || $("resume-row").hidden;
+  if (!$("resume-row").hidden) {
+    const s = Math.floor(playback.resume_ms/1000);
+    const when = [Math.floor(s/3600), Math.floor(s/60)%60, s%60].map(n => String(n).padStart(2,"0")).join(":");
+    $("resume").textContent = "Continue " + savedMode.textContent + " · " + when;
+  }
+  for (const button of document.querySelectorAll("[data-jump]")) button.disabled = !ready || $("jumps").hidden;
+  for (const button of playbackButtons) {
+    button.disabled = !ready || !playback?.available || playback.mode === button.dataset.playback;
+    button.setAttribute("aria-pressed", String(playback?.mode === button.dataset.playback));
+  }
+  renderEq();
+}
+
+async function request(path, body, timeout = 14000) {
+  const response = await fetch(path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: "Bearer " + key,
+      ...(body ? {"Content-Type": "application/json"} : {})
+    },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+    mode: "same-origin",
+    referrerPolicy: "same-origin",
+    redirect: "error",
+    signal: AbortSignal.timeout(timeout)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(typeof data.error === "string" ? data.error : "The console returned an unexpected response.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+function acceptState(next, resetDraft = false) {
+  if (!next.revision || !Array.isArray(next.eq?.gains) || next.eq.gains.length !== frequencies.length ||
+      !next.eq.gains.every(Number.isFinite) || !Array.isArray(next.rears)) {
+    throw new Error("Received incomplete soundbar status. Refresh to try again.");
+  }
+  const playbackWasAvailable = state?.playback?.available;
+  state = next;
+  stale = false;
+  autoReadFailed = false;
+  if (resetDraft || sameGains(draft, state.eq.gains)) draft = null;
+  if (state.immersive_match?.active ||
+      (!autoState()?.enabled && (state.long_pause?.active || state.playback?.immersive?.track_token)) ||
+      (state.playback?.available && !playbackWasAvailable)) $("playback").open = true;
+  else if (!state.playback?.available && playbackWasAvailable) $("playback").open = false;
+}
+
+function onError(error) {
+  if (error.status === 401) {
+    storeKey("");
+    state = null;
+    draft = null;
+    stale = false;
+    setFeedback("The pairing code was rejected. Enter the current code to connect.", "error");
+    return;
+  }
+  if ([409, 422, 503].includes(error.status) || !error.status) stale = Boolean(state);
+  const fallback = error.name === "TimeoutError" ?
+    "The soundbar did not respond in time. Refresh to check its state." :
+    "Could not reach the console. Refresh to try again.";
+  setFeedback(error.name === "TypeError" || error.name === "TimeoutError" ? fallback : error.message, "error");
+}
+
+async function refresh() {
+  if (busy || !key) return;
+  busy = true;
+  render();
+  setFeedback("Reading soundbar settings…");
+  try {
+    acceptState(await request("/api/state"));
+    const warning = state.voice_warning || state.immersive_match?.warning || state.long_pause?.warning;
+    setFeedback(warning || "", warning ? "error" : "info");
+  } catch (error) {
+    stale = Boolean(state);
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function refreshAuto() {
+  const previous = autoState();
+  if (!previous || !key || busy || stale || autoReading || document.hidden) return;
+  const snapshot = state;
+  autoReading = true;
+  try {
+    const next = await request("/api/auto", undefined, 5000);
+    if (snapshot !== state || busy || stale) return;
+    if (typeof next?.enabled !== "boolean") throw new Error("Auto status is unavailable.");
+    state.auto = next;
+    autoReadFailed = false;
+    if (previous.enabled !== next.enabled) render();
+    else renderAuto();
+  } catch (error) {
+    if (snapshot !== state || busy || stale) return;
+    if (error.status === 401) {
+      onError(error);
+      render();
+    } else {
+      autoReadFailed = true;
+      renderAuto();
+    }
+  } finally {
+    autoReading = false;
+  }
+}
+
+async function changeAuto() {
+  const auto = autoState();
+  if (!auto || !key || busy || stale) return;
+  const enabled = !auto.enabled;
+  busy = autoChanging = true;
+  render();
+  setFeedback("Updating Auto…");
+  try {
+    acceptState(await request("/api/state"));
+    if (!autoState()) throw new Error("Auto is unavailable. Refresh to check its status.");
+    if (autoState().enabled !== enabled) {
+      acceptState(await request("/api/auto", {enabled, revision: state.revision}, 35000));
+      if (autoState()?.enabled !== enabled) throw new Error("The console could not confirm the Auto change.");
+    }
+    setFeedback(enabled ? "Auto is on." : "Auto is off.", "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = autoChanging = false;
+    render();
+  }
+}
+
+async function changeTvSpeakers() {
+  const speakers = tvSpeakersState();
+  if (!key || busy || stale || !canToggleTvSpeakers(speakers)) return;
+  const expected = speakers.enabled;
+  const enabled = !expected;
+  busy = true;
+  render();
+  setFeedback("Updating TV speakers…");
+  try {
+    acceptState(await request("/api/state"));
+    const current = tvSpeakersState();
+    if (current?.enabled !== enabled) {
+      if (!canToggleTvSpeakers(current)) {
+        setFeedback(current?.detail || "TV speaker controls are unavailable. Refresh to check their status.", "error");
+        return;
+      }
+      acceptState(await request("/api/tv", {enabled, expected, revision: state.revision}, 45000));
+      if (tvSpeakersState()?.enabled !== enabled) {
+        throw new Error("The console could not confirm the TV speaker change.");
+      }
+    }
+    const combined = tvSpeakersState()?.active === true;
+    setFeedback(enabled ? combined ? "TV and JBL speakers active." : "TV speakers enabled." : "JBL only.", "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function resolveAutoHold(button) {
+  const auto = autoState();
+  if (!auto || auto.enabled || auto.needs_resolution !== true || !key || busy || stale) return;
+  const resolution = button.dataset.autoResolution;
+  busy = true;
+  render();
+  setFeedback("Checking Kodi’s HDMI hold setting…");
+  try {
+    acceptState(await request("/api/state"));
+    const current = autoState();
+    if (!current) throw new Error("Auto is unavailable. Refresh to check its status.");
+    if (current.enabled) {
+      setFeedback("Turn Auto off to review Kodi’s HDMI hold setting.");
+    } else if (current.needs_resolution !== true) {
+      setFeedback("Kodi’s HDMI hold setting has already been resolved.");
+    } else {
+      acceptState(await request("/api/auto", {resolution, revision: state.revision}, 35000));
+      if (!autoState() || autoState().needs_resolution === true) {
+        throw new Error("The console could not confirm the HDMI hold change.");
+      }
+      setFeedback(autoState().hold || "HDMI hold choice confirmed.", "success");
+    }
+  } catch (error) {
+    onError(error);
+  } finally {
+    const returnFocus = document.activeElement === button;
+    busy = false;
+    render();
+    if (returnFocus && ($("auto-resolution").hidden || $("auto-resolution-actions").hidden)) {
+      $("auto-toggle").focus();
+    }
+  }
+}
+
+async function apply(action, value, message) {
+  if (!editable()) return;
+  if (action !== "eq" && actionsWithNewEq.has(action) && hasEdits() &&
+      !window.confirm("Discard your unsaved EQ edits and continue?")) return;
+  if (action === "original" &&
+      !window.confirm("Return to the saved EQ, listening modes, and rear level when available?")) return;
+  busy = true;
+  render();
+  setFeedback(action === "save_mix" ? "Saving the current EQ to My mix…" : "Waiting for soundbar confirmation…");
+  try {
+    const expected = action === "scene" && value === "match" ? state.matched_mode : undefined;
+    acceptState(await request("/api/apply", { action, value, expected, revision: state.revision }, 35000), actionsWithNewEq.has(action));
+    if (action === "original" && state.rear_restore_pending) message = "EQ and modes restored. Undock both rears and restore again for their saved level.";
+    setFeedback(message, "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function changeImmersive() {
+  if (busy || stale || !key || !state) return;
+  const active = state.immersive_match?.active === true;
+  const token = state.playback?.immersive?.track_token;
+  if (!active && (autoState()?.enabled || !token || !editable())) return;
+  if (hasEdits() && !window.confirm("Discard unsaved EQ edits?")) return;
+  if (!window.confirm(active ? "Restore your previous JBL EQ and keep playing?" :
+      "Keep the original HDMI soundtrack and temporarily adjust the JBL equalizer for this passage? The previous EQ returns at Stop or a track change.")) return;
+  busy = true;
+  render();
+  setFeedback(active ? "Restoring your previous EQ…" : "Comparing the original and MK2 sound processors…");
+  try {
+    const result = await request("/api/immersive", {
+      action: active ? "end" : "start", revision: state.revision, track_token: active ? undefined : token
+    }, 100000);
+    acceptState(await request("/api/state"), true);
+    const warning = result.warning || state.immersive_match?.warning;
+    const message = active ? "Previous EQ restored." :
+      state.immersive_match?.active ? "Immersive Match applied. Original audio is still playing." :
+      result.summary?.result === "insufficient_signal" ? "Too little sound to match. Try another scene." :
+      result.active ? "Playback ended and the temporary EQ was released." : "The current EQ is already close. No change needed.";
+    setFeedback(warning || message, warning ? "error" : "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+async function changePlayback(mode, jump = 0, resume = undefined) {
+  if (!editable() || !state.playback?.available) return;
+  const prompt = resume ? "Continue from your last stop using channel-based sound and the current soundtrack? " : mode === "original" ?
+    "Playback will reopen at the same position using the original audio track. Continue?" :
+    "Play channel-based audio? Indexed MKVs support seeking. Original restores the source soundtrack and object audio.";
+  const note = ["voice","clear","night-cinema","cinema-plus","surround-plus"].includes(mode) && parseOn(state.pure) ?
+      " The bar’s PureVoice will switch off temporarily so speech runs through one processor." : "";
+  if (!jump && !window.confirm(prompt + note)) return;
+  busy = true;
+  render();
+  setFeedback("Reopening playback…");
+  try {
+    const result = await request("/api/listen", { mode, jump, resume, revision: state.revision }, 100000);
+    if (!result.ok) throw new Error(result.error || "The playback change could not be confirmed.");
+    acceptState(await request("/api/state"));
+    const warning = result.voice_warning || state.voice_warning;
+    setFeedback(warning || result.message || "Playback mode changed.", warning ? "error" : "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+$("refresh").addEventListener("click", refresh);
+$("auto-toggle").addEventListener("click", changeAuto);
+$("tv-speakers-toggle").addEventListener("click", changeTvSpeakers);
+for (const button of resolutionButtons) {
+  button.addEventListener("click", () => resolveAutoHold(button));
+}
+$("immersive").addEventListener("click", changeImmersive);
+$("long-pause").addEventListener("click", async () => {
+  if (!editable() || autoState()?.enabled || !state.playback?.idle || !state.long_pause) return;
+  const hold = state.long_pause;
+  if (!window.confirm(hold.active ? "Restore the ten-minute HDMI timeout now?" :
+      "Start your movie within ten minutes. Kodi keeps HDMI audio open until Stop, which may block other audio apps. Continue?")) return;
+  busy = true;
+  render();
+  try {
+    const reply = await request("/api/long-pause", {action: hold.active ? "cancel" : "start", id: hold.id || undefined, revision: state.revision}, 40000);
+    acceptState(await request("/api/state"));
+    setFeedback(reply.warning || (reply.active ? "Long pause ready. Start your movie." : "Ten-minute timeout restored."),reply.warning ? "error" : "success");
+  } catch (error) {
+    onError(error);
+  } finally {
+    busy = false;
+    render();
+  }
+});
+$("resume").addEventListener("click", () => changePlayback(state.playback.resume_mode, 0, state.playback.resume_id));
+$("dismiss").addEventListener("click", () => setFeedback(""));
+$("pair-form").addEventListener("submit", event => {
+  event.preventDefault();
+  if (busy) return;
+  const code = $("pair-key").value.trim();
+  if (!code) return;
+  storeKey(code);
+  $("pair-key").value = "";
+  refresh();
+});
+$("save").addEventListener("click", () => apply("eq", draft, "Custom EQ applied."));
+$("discard").addEventListener("click", () => {
+  draft = null;
+  renderEq();
+});
+$("pin").addEventListener("click", () => apply("save_mix", null, "Current EQ saved as My mix."));
+$("undo").addEventListener("click", () => apply("undo", null, "Last change undone."));
+$("original").addEventListener("click", () => apply("original", null, "Saved settings restored."));
+for (const button of document.querySelectorAll("[data-scene]")) {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.scene;
+    const active = mode === "match" ? state.matched_mode : mode;
+    const detail = !state.video_input ? "Apply the selected EQ to this source?" :
+      active === "movie" ? "Apply Balanced EQ with Smart Mode and PureVoice on? Connected, undocked rears will switch to High." :
+      "Apply " + (active === "music" ? "Music" : "flat") + " EQ and turn off Smart Mode and PureVoice?";
+    if (window.confirm(detail)) apply("scene", mode, "Soundbar mode applied.");
+  });
+}
+for (const button of rearButtons) {
+  button.addEventListener("click", () => apply("rear", Number(button.dataset.level), "Rear level set to " + button.textContent + "."));
+}
+for (const button of modeButtons) {
+  button.addEventListener("click", () => {
+    const mode = button.dataset.mode;
+    const value = parseOn(state[mode]) === false;
+    const label = $(button.getAttribute("aria-labelledby")).textContent;
+    apply(mode, value, label + (value ? " turned on." : " turned off."));
+  });
+}
+for (const button of playbackButtons) {
+  button.addEventListener("click", () => changePlayback(button.dataset.playback));
+}
+
+for (const button of document.querySelectorAll("[data-jump]")) {
+  button.addEventListener("click", () => changePlayback(state.playback.mode, Number(button.dataset.jump)));
+}
+readKey();
+buildProfileButtons();
+render();
+if (key) refresh();
+document.addEventListener("visibilitychange", refreshAuto);
+window.setInterval(refreshAuto, 10000);
+</script>
+</body>
+</html>

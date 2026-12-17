@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="script.jbl1300x.companion" name="JBL Bar 1300X" version="1.2.0" provider-name="JBL 1300X community">
+    <requires>
+        <import addon="xbmc.python" version="3.0.0" />
+    </requires>
+    <extension point="xbmc.python.script" library="default.py">
+        <provides>executable</provides>
+    </extension>
+    <extension point="xbmc.addon.metadata">
+        <summary lang="en_GB">Soundbar remote</summary>
+        <description lang="en_GB">Use automatic listening or adjust sound profiles, equalizer and rear speakers from your Kodi remote.</description>
+        <platform>all</platform>
+        <assets>
+            <icon>resources/icon.png</icon>
+        </assets>
+    </extension>
+</addon>

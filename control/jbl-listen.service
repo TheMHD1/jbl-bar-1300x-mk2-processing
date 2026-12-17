@@ -1,0 +1,16 @@
+[Unit]
+Description=JBL Bar 1300X sound control service
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/jbl-bar-1300x-mk2-processing/control
+EnvironmentFile=-%h/.config/jbl-1300x.env
+ExecStart=%h/jbl-bar-1300x-mk2-processing/control/.venv/bin/python -B bridge.py
+Restart=on-failure
+RestartSec=15
+UMask=0077
+LimitCORE=0
+
+[Install]
+WantedBy=default.target

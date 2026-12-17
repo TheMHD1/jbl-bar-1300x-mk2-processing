@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+ulimit -c 0
+sha256sum -c audio.sha256 >/dev/null || exit 1
+exec ./runtime/ld-linux-armhf.so.3 --inhibit-cache --library-path "$PWD/runtime" "$PWD/runtime/meter" "$@"
